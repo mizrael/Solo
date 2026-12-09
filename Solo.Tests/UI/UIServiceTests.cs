@@ -7,6 +7,23 @@ namespace Solo.Tests.UI;
 
 public sealed class UIServiceTests
 {
+    [Fact]
+    public void Focused_WhenTheWindowIsInactive_HoldsNoButtonAndPointsAtNothing()
+    {
+        var raw = new Microsoft.Xna.Framework.Input.MouseState(100, 200, 50, Microsoft.Xna.Framework.Input.ButtonState.Pressed,
+            Microsoft.Xna.Framework.Input.ButtonState.Pressed, Microsoft.Xna.Framework.Input.ButtonState.Pressed,
+            Microsoft.Xna.Framework.Input.ButtonState.Released, Microsoft.Xna.Framework.Input.ButtonState.Released);
+        var previous = new Microsoft.Xna.Framework.Input.MouseState(0, 0, 30, default, default, default, default, default);
+
+        var seen = UIService.Focused(raw, previous, isActive: false);
+
+        Assert.Equal(Microsoft.Xna.Framework.Input.ButtonState.Released, seen.LeftButton);
+        Assert.Equal(Microsoft.Xna.Framework.Input.ButtonState.Released, seen.RightButton);
+        Assert.Equal(30, seen.ScrollWheelValue);
+        Assert.False(new Rectangle(0, 0, 10_000, 10_000).Contains(seen.Position));
+        Assert.Equal(raw, UIService.Focused(raw, previous, isActive: true));
+    }
+
     // ── Normal placement ───────────────────────────────────────────────────────
 
     [Fact]
