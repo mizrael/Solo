@@ -53,7 +53,7 @@ public class UIService : IGameService, IRenderable
             UITheme.UpdateUIScale(viewport.Height);
         }
 
-        var rawMouseState = Mouse.GetState();
+        var rawMouseState = Focused(Mouse.GetState(), _previousMouseState, GraphicsDeviceManagerAccessor.Instance.IsGameActive);
         var mouseState = ScaleMouseState(rawMouseState);
         var previousMouseState = _previousMouseState;
 
@@ -96,6 +96,10 @@ public class UIService : IGameService, IRenderable
         Array.Clear(snapshot, 0, count);
         _rootSnapshot = snapshot;
     }
+
+    internal static MouseState Focused(MouseState raw, MouseState previous, bool isActive) =>
+        isActive ? raw : new MouseState(int.MinValue / 2, int.MinValue / 2, previous.ScrollWheelValue,
+            ButtonState.Released, ButtonState.Released, ButtonState.Released, ButtonState.Released, ButtonState.Released);
 
     private static MouseState ScaleMouseState(MouseState mouseState)
     {
